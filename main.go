@@ -1,13 +1,52 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"os"
 	"strings"
 )
 
 type Bank struct {
 	Name   string
 	Prefix string
+}
+
+func loadBankData(path string) ([]Bank, error) {
+	var banks []Bank
+
+	file, err := os.Open(path)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+
+		parts := strings.Split(line, ",")
+		if len(parts) != 2 {
+			return nil, fmt.Errorf("неверный формат строки: %q", line)
+		}
+
+		name := strings.TrimSpace(parts[0])
+		prefix := strings.TrimSpace(parts[1])
+
+		banks = append(banks, Bank{Name: name, Prefix: prefix})
+	}
+
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+
+	return banks, nil
+
 }
 
 func DetectBank(cardNumber string, banks []Bank) *Bank {
@@ -48,7 +87,6 @@ func LuhnCheck(cardNumber string) bool {
 			if digit > 9 {
 				digit -= 9
 			}
-
 		}
 		sum += digit
 		double = !double
@@ -59,11 +97,14 @@ func LuhnCheck(cardNumber string) bool {
 }
 
 func main() {
-	banks := []Bank{
-		{Name: "Lunar Bank", Prefix: "4000"},
-		{Name: "Mars Credit Union", Prefix: "5000"},
-		{Name: "Venus Express", Prefix: "6000"},
+
+	banks, err := loadBankData("banks.txt")
+	if err != nil {
+		fmt.Println("Не удалось загрузить банки:", err)
+		return
 	}
+
+	fmt.Println("Загружено банков:", len(banks))
 
 	cardNumber := "4000123456789017"
 
