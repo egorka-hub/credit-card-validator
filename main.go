@@ -126,7 +126,7 @@ func main() {
 	banks, err := loadBankData("banks.txt")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Не удалось загрузить банки:", err)
-		return
+		os.Exit(1)
 	}
 
 	fmt.Fprintln(os.Stderr, "Загружено банков:", len(banks))
