@@ -96,6 +96,17 @@ func LuhnCheck(cardNumber string) bool {
 
 }
 
+func getUserInput() string {
+	reader := bufio.NewReader(os.Stdin)
+	fmt.Print("Введите номер карты (или Enter для выхода): ")
+	input, _ := reader.ReadString('\n')
+	input = strings.TrimSpace(input)
+	input = strings.ReplaceAll(input, " ", "")
+	input = strings.ReplaceAll(input, "-", "")
+
+	return input
+}
+
 func main() {
 
 	banks, err := loadBankData("banks.txt")
@@ -106,16 +117,24 @@ func main() {
 
 	fmt.Println("Загружено банков:", len(banks))
 
-	cardNumber := "4000123456789017"
+	for {
 
-	fmt.Println("Валиден по Луне:", LuhnCheck(cardNumber))
+		cardNumber := getUserInput()
 
-	bank := DetectBank(cardNumber, banks)
+		if cardNumber == "" {
+			fmt.Println("До свидания!")
+			break
+		}
 
-	if bank == nil {
-		fmt.Println("Банк: не определён")
-	} else {
-		fmt.Println("Банк:", bank.Name)
+		fmt.Println("Валиден по Луне:", LuhnCheck(cardNumber))
+
+		bank := DetectBank(cardNumber, banks)
+
+		if bank == nil {
+			fmt.Println("Банк: не определён")
+		} else {
+			fmt.Println("Банк:", bank.Name)
+		}
 	}
 
 }
