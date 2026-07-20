@@ -65,6 +65,20 @@ func DetectBank(cardNumber string, banks []Bank) *Bank {
 
 }
 
+func validateInput(cardNumber string) error {
+
+	if len(cardNumber) < 13 || len(cardNumber) > 19 {
+		return fmt.Errorf("допустимая длина номера карты: от 13 до 19 цифр")
+	}
+
+	for _, digit := range cardNumber {
+		if digit < '0' || digit > '9' {
+			return fmt.Errorf("недопустимый символ: номер карты должен состоять только из цифр")
+		}
+	}
+	return nil
+}
+
 func LuhnCheck(cardNumber string) bool {
 
 	sum := 0
@@ -118,7 +132,6 @@ func main() {
 	fmt.Println("Загружено банков:", len(banks))
 
 	for {
-
 		cardNumber := getUserInput()
 
 		if cardNumber == "" {
@@ -126,7 +139,15 @@ func main() {
 			break
 		}
 
-		fmt.Println("Валиден по Луне:", LuhnCheck(cardNumber))
+		if err := validateInput(cardNumber); err != nil {
+			fmt.Println("Ошибка:", err)
+			continue
+		}
+
+		if !LuhnCheck(cardNumber) {
+			fmt.Println("Ошибка: номер не прошёл проверку Луна")
+			continue
+		}
 
 		bank := DetectBank(cardNumber, banks)
 
@@ -136,5 +157,4 @@ func main() {
 			fmt.Println("Банк:", bank.Name)
 		}
 	}
-
 }
