@@ -125,27 +125,27 @@ func main() {
 
 	banks, err := loadBankData("banks.txt")
 	if err != nil {
-		fmt.Println("Не удалось загрузить банки:", err)
+		fmt.Fprintln(os.Stderr, "Не удалось загрузить банки:", err)
 		return
 	}
 
-	fmt.Println("Загружено банков:", len(banks))
+	fmt.Fprintln(os.Stderr, "Загружено банков:", len(banks))
 
 	for {
 		cardNumber := getUserInput()
 
 		if cardNumber == "" {
-			fmt.Println("До свидания!")
+			fmt.Fprintln(os.Stderr, "До свидания!")
 			break
 		}
 
 		if err := validateInput(cardNumber); err != nil {
-			fmt.Println("Ошибка:", err)
+			fmt.Fprintln(os.Stderr, "Ошибка:", err)
 			continue
 		}
 
 		if !LuhnCheck(cardNumber) {
-			fmt.Println("Ошибка: номер не прошёл проверку Луна")
+			fmt.Fprintln(os.Stderr, "Ошибка: номер не прошёл проверку Луна")
 			continue
 		}
 
